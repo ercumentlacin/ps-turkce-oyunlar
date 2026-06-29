@@ -1,0 +1,126 @@
+---
+import Layout from "../layouts/Layout.astro";
+import { formatPlatforms, formatSyncedAt, loadGamesExport } from "../lib/games";
+
+const gamesExport = loadGamesExport();
+const games = [...gamesExport.games].sort((a, b) => a.name.localeCompare(b.name, "tr"));
+---
+
+<Layout
+  title="PS Türkçe Oyunlar"
+  description="Türkiye PlayStation Store'da Türkçe dublaj veya altyazısı olan PS4/PS5 oyunları."
+>
+  <section class="meta">
+    <p>
+      <strong>{gamesExport.gameCount}</strong> oyun listeleniyor.
+      Son güncelleme: <time datetime={gamesExport.syncedAt}>{formatSyncedAt(gamesExport.syncedAt)}</time>
+    </p>
+  </section>
+
+  <ul class="game-list">
+    {
+      games.map((game) => (
+        <li class="game-item">
+          <div class="game-main">
+            <h2>
+              <a href={game.storeUrl} target="_blank" rel="noopener noreferrer">
+                {game.name}
+              </a>
+            </h2>
+            <p class="platform">{formatPlatforms(game.platforms)}</p>
+          </div>
+          <div class="badges" aria-label="Türkçe destek">
+            {game.turkishDubbing ? <span class="badge badge-dubbing">Dublaj</span> : null}
+            {game.turkishSubtitles ? <span class="badge badge-subtitles">Altyazı</span> : null}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+</Layout>
+
+<style>
+  .meta {
+    margin-bottom: 1.5rem;
+    color: #b8c0cc;
+  }
+
+  .game-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .game-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    padding: 1rem 1.1rem;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  .game-main h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+
+  .game-main a {
+    color: #f5f7fa;
+    text-decoration: none;
+  }
+
+  .game-main a:hover,
+  .game-main a:focus-visible {
+    color: #5ac8fa;
+    text-decoration: underline;
+  }
+
+  .platform {
+    margin: 0.35rem 0 0;
+    color: #8d97a5;
+    font-size: 0.9rem;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    justify-content: flex-end;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .badge-dubbing {
+    background: rgba(90, 200, 250, 0.16);
+    color: #8fd8ff;
+  }
+
+  .badge-subtitles {
+    background: rgba(255, 214, 102, 0.16);
+    color: #ffd666;
+  }
+
+  @media (max-width: 640px) {
+    .game-item {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .badges {
+      justify-content: flex-start;
+    }
+  }
+</style>
