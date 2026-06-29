@@ -38,11 +38,52 @@ pnpm test
 pnpm build
 ```
 
+Lokal olarak tam senkron + build:
+
+```bash
+pnpm sync && pnpm build
+```
+
+Build çıktısı `dist/` klasöründedir.
+
+## Cloudflare Pages deploy
+
+Site [Cloudflare Pages](https://pages.cloudflare.com/) üzerinde yayınlanır. Günlük otomatik deploy `.github/workflows/deploy.yml` workflow'u ile yapılır (gece 03:00 TR saati, UTC `0 0 * * *`).
+
+### GitHub secret'ları
+
+Repo → **Settings → Secrets and variables → Actions** altında şunları tanımlayın:
+
+| Secret | Açıklama |
+| --- | --- |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare API token ([Edit Cloudflare Workers](https://dash.cloudflare.com/profile/api-tokens) şablonu veya özel token; **Account → Cloudflare Pages → Edit** izni) |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare hesap kimliği (Dashboard sağ kenar çubuğu veya **Workers & Pages** genel bakış) |
+
+`GITHUB_TOKEN` Actions tarafından otomatik sağlanır; Pages deploy durumunu PR/commit'e yansıtmak için kullanılır.
+
+### İlk kurulum
+
+1. Cloudflare Dashboard → **Workers & Pages → Create → Pages → Direct Upload** ile `ps-turkce-oyunlar` adında proje oluşturun (veya mevcut projeyi kullanın).
+2. GitHub secret'larını ekleyin.
+3. İlk deploy için Actions sekmesinden **Deploy** workflow'unu **Run workflow** ile tetikleyin.
+
+### Manuel deploy (lokal)
+
+Wrangler ile doğrudan yükleme:
+
+```bash
+pnpm sync && pnpm build
+npx wrangler pages deploy dist --project-name=ps-turkce-oyunlar
+```
+
+`wrangler` oturumu için `npx wrangler login` veya `CLOUDFLARE_API_TOKEN` ortam değişkeni gerekir.
+
 ## Mimari
 
 ```
 Senkron script → SQLite (data/sync.db) → public/data/games.json
-Astro build → games.json okur → statik HTML
+Astro build → games.json okur → statik HTML (dist/)
+GitHub Actions (günlük) → senkron + build + Cloudflare Pages deploy
 ```
 
 - Domain filtreleri: `src/domain/turkish-support.ts`
