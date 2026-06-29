@@ -21,11 +21,25 @@ export type GamesExport = {
   games: GameRecord[];
 };
 
+export type SkuPrice = {
+  basePrice: string;
+  discountText: string | null;
+  discountedPrice: string;
+  isFree: boolean;
+};
+
+export type ParsedPrice = {
+  price: number | null;
+  originalPrice: number | null;
+  discountPercent: number | null;
+};
+
 export type CatalogConcept = {
   conceptId: string;
   name: string;
   productId: string;
   shard: Platform;
+  price: ParsedPrice;
 };
 
 export type StoreProduct = {

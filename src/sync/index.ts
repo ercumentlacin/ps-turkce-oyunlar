@@ -82,9 +82,9 @@ export async function runSync(options: SyncOptions = {}) {
       storeClassification: product.storeDisplayClassification,
       storeUrl: buildStoreUrl(product.id),
       coverUrl: pickCoverUrl(product.media),
-      price: null,
-      originalPrice: null,
-      discountPercent: null,
+      price: concept.price.price,
+      originalPrice: concept.price.originalPrice,
+      discountPercent: concept.price.discountPercent,
       releaseDate: product.releaseDate,
       genres: product.combinedLocalizedGenres.map((genre) => genre.value),
       syncedAt,
@@ -133,6 +133,7 @@ async function collectCatalogConcepts(
           concepts.set(concept.conceptId, {
             ...concept,
             platforms: [shard],
+            price: concept.price,
           });
           continue;
         }

@@ -37,9 +37,28 @@ describe("buildGamesExport", () => {
     });
   });
 
-  it("validates export shape", () => {
-    const payload = buildGamesExport([sampleRow], "2026-06-29T12:00:00.000Z");
+  it("validates export shape including rich card fields", () => {
+    const payload = buildGamesExport(
+      [
+        {
+          ...sampleRow,
+          cover_url: "https://example.com/cover.jpg",
+          price: 579.99,
+          original_price: 2899.99,
+          discount_percent: 80,
+        },
+      ],
+      "2026-06-29T12:00:00.000Z",
+    );
     expect(isValidGamesExport(payload)).toBe(true);
+    expect(payload.games[0]).toMatchObject({
+      coverUrl: "https://example.com/cover.jpg",
+      price: 579.99,
+      originalPrice: 2899.99,
+      discountPercent: 80,
+      genres: ["Aksiyon"],
+      releaseDate: "2024-01-01T00:00:00.000Z",
+    });
     expect(isValidGamesExport({ syncedAt: "x", gameCount: "1", games: [] })).toBe(false);
   });
 });

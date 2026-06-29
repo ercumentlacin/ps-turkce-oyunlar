@@ -1,11 +1,18 @@
 import { STORE_LOCALE, STORE_ORIGIN } from "./constants";
-import type { CatalogConcept, Platform, StoreProduct } from "./types";
+import type { CatalogConcept, ParsedPrice, Platform, SkuPrice, StoreProduct } from "./types";
+
+const EMPTY_PRICE: ParsedPrice = {
+  price: null,
+  originalPrice: null,
+  discountPercent: null,
+};
 
 type CategoryGridResponse = {
   categoryGridRetrieve: {
     concepts: Array<{
       id: string;
       name: string;
+      price?: SkuPrice | null;
       products: Array<{ id: string }>;
     }>;
     pageInfo: {
@@ -47,6 +54,7 @@ export function parseCategoryPage(data: CategoryGridResponse, shard: Platform): 
         name: concept.name,
         productId,
         shard,
+        price: parseSkuPrice(concept.price),
       },
     ];
   });
@@ -107,6 +115,63 @@ export function mergePlatforms(existing: Platform[], incoming: Platform[]): Plat
 
 export function buildStoreUrl(productId: string): string {
   return `${STORE_ORIGIN}/${STORE_LOCALE}/product/${productId}`;
+}
+
+export function parseTurkishLiraAmount(value: string | null | undefined): number | null {
+  if (!value) {
+    return null;
+  }
+
+  const trimmed = value.trim();
+  if (trimmed.toLowerCase() === "ücretsiz") {
+    return 0;
+  }
+
+  const normalized = trimmed
+    .replace(/\s*TL\s*/gi, "")
+    .replace(/\./g, "")
+    .replace(",", ".")
+    .trim();
+  const amount = Number.parseFloat(normalized);
+  return Number.isFinite(amount) ? amount : null;
+}
+
+export function parseDiscountPercent(discountText: string | null | undefined): number | null {
+  if (!discountText) {
+    return null;
+  }
+
+  const match = discountText.match(/(\d+)/);
+  if (!match) {
+    return null;
+  }
+
+  const percent = Number.parseInt(match[1], 10);
+  return Number.isFinite(percent) && percent > 0 ? percent : null;
+}
+
+export function parseSkuPrice(sku: SkuPrice | null | undefined): ParsedPrice {
+  if (!sku) {
+    return EMPTY_PRICE;
+  }
+
+  if (sku.isFree) {
+    return { price: 0, originalPrice: null, discountPercent: null };
+  }
+
+  const price = parseTurkishLiraAmount(sku.discountedPrice);
+  const originalPrice = parseTurkishLiraAmount(sku.basePrice);
+  const discountPercent = parseDiscountPercent(sku.discountText);
+
+  if (discountPercent == null) {
+    return { price, originalPrice: null, discountPercent: null };
+  }
+
+  return {
+    price,
+    originalPrice,
+    discountPercent,
+  };
 }
 
 export function pickCoverUrl(media: StoreProduct["media"]): string | null {
