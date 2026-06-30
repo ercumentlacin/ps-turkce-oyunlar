@@ -1,9 +1,14 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { GamesExport } from "../sync/types";
-import seedGames from "../data/games.seed.json";
 
 const EXPORT_FILE = resolve(process.cwd(), "public/data/games.json");
+
+const EMPTY_EXPORT: GamesExport = {
+  syncedAt: new Date(0).toISOString(),
+  gameCount: 0,
+  games: [],
+};
 
 export { formatPlatforms, formatPrice, formatReleaseDate, formatSyncedAt, hasDiscount } from "./game-format";
 
@@ -15,7 +20,7 @@ export function loadGamesExport(): GamesExport {
     }
   }
 
-  return seedGames as GamesExport;
+  return EMPTY_EXPORT;
 }
 
 function isGamesExport(value: unknown): value is GamesExport {
