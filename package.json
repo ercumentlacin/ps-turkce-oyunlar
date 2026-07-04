@@ -7,6 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "sync": "tsx src/sync/cli.ts",
+    "sync:enrich": "tsx src/sync/cli.ts --enrich-only",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -24,7 +25,8 @@
     "@types/react-dom": "^19.2.3",
     "tsx": "^4.20.3",
     "typescript": "^5.9.2",
-    "vitest": "^3.2.4"
+    "vitest": "^3.2.4",
+    "wrangler": "^4.107.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

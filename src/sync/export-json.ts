@@ -16,6 +16,7 @@ export function rowsToGameRecords(rows: StoredGameRow[]): GameRecord[] {
     discountPercent: row.discount_percent,
     releaseDate: row.release_date,
     genres: JSON.parse(row.genres),
+    metascore: row.metascore,
     storeUrl: row.store_url,
   }));
 }
@@ -51,6 +52,7 @@ export function isValidGamesExport(value: unknown): value is GamesExport {
       Array.isArray(game.platforms) &&
       typeof game.turkishDubbing === "boolean" &&
       typeof game.turkishSubtitles === "boolean" &&
+      (game.metascore === null || typeof game.metascore === "number") &&
       typeof game.storeUrl === "string"
     );
   });

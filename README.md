@@ -23,6 +23,19 @@ Hızlı test için sayfa sınırı:
 pnpm sync --max-pages 1
 ```
 
+### RAWG zenginleştirme (isteğe bağlı)
+
+Metascore (Metacritic) ve eksik tür etiketleri için [RAWG](https://rawg.io/apidocs) üzerinden API anahtarı alın:
+
+```bash
+cp .env.example .env
+# .env içine RAWG_API_KEY yazın
+```
+
+API anahtarı yoksa senkron yine çalışır; `metascore` alanı `null` kalır. Günlük deploy için aynı değeri GitHub Actions secret'ı olarak ekleyin (`RAWG_API_KEY`).
+
+Ücretsiz RAWG planı aylık istek kotası uygular; günlük tam senkron büyük kataloglarda kotayı aşabilir. Daha önce eşleşmiş oyunlar (metascore + tür dolu) tekrar sorgulanmaz.
+
 ### GraphQL hash güncelleme
 
 Sony mağaza API'sindeki `sha256Hash` değerleri zamanla değişebilir. Hata alırsanız:
@@ -58,6 +71,7 @@ Repo → **Settings → Secrets and variables → Actions** altında şunları t
 | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Cloudflare API token ([Edit Cloudflare Workers](https://dash.cloudflare.com/profile/api-tokens) şablonu veya özel token; **Account → Cloudflare Pages → Edit** izni) |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare hesap kimliği (Dashboard sağ kenar çubuğu veya **Workers & Pages** genel bakış) |
+| `RAWG_API_KEY` | (İsteğe bağlı) RAWG API anahtarı — Metacritic metascore ve tür zenginleştirmesi |
 
 `GITHUB_TOKEN` Actions tarafından otomatik sağlanır; Pages deploy durumunu PR/commit'e yansıtmak için kullanılır.
 

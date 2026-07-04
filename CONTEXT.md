@@ -45,7 +45,7 @@ Oyunun mağazadan gelen tür/kategori bilgisi (aksiyon, RPG vb.).
 _Avoid_: Genre (arayüzde), tag (genel)
 
 **Metascore**:
-Harici kaynaktan (IGDB) gelecek toplu puan; MVP sonrası faz.
+Harici kaynaktan (RAWG / Metacritic) gelecek toplu puan; MVP sonrası faz.
 _Avoid_: Rating, score, puan (genel)
 
 **Zengin kart**:

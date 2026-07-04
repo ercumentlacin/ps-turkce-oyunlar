@@ -2,7 +2,7 @@ import type { GameRecord } from "../sync/types";
 
 export type PlatformFilter = "all" | "ps4" | "ps5" | "both";
 export type TurkishSupportFilter = "all" | "dubbing" | "subtitles" | "both";
-export type SortMode = "name" | "price-asc" | "price-desc" | "release" | "discount";
+export type SortMode = "name" | "price-asc" | "price-desc" | "release" | "discount" | "metascore";
 
 export type GameFilterState = {
   search: string;
@@ -147,6 +147,8 @@ export function sortGames(games: GameRecord[], sort: SortMode): GameRecord[] {
         return compareNullableDates(left.releaseDate, right.releaseDate);
       case "discount":
         return compareNullableNumbers(left.discountPercent, right.discountPercent, "desc");
+      case "metascore":
+        return compareNullableNumbers(left.metascore, right.metascore, "desc");
       default:
         return 0;
     }
@@ -216,6 +218,7 @@ function isSortMode(value: string | null): value is SortMode {
     value === "price-asc" ||
     value === "price-desc" ||
     value === "release" ||
-    value === "discount"
+    value === "discount" ||
+    value === "metascore"
   );
 }

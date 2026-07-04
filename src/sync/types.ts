@@ -12,6 +12,7 @@ export type GameRecord = {
   discountPercent: number | null;
   releaseDate: string | null;
   genres: string[];
+  metascore: number | null;
   storeUrl: string;
 };
 

@@ -16,6 +16,7 @@ import {
 } from "./constants";
 import { buildGamesExport, writeGamesExport } from "./export-json";
 import { listTurkishGames, openDatabase, upsertGame } from "./db";
+import { enrichGamesWithRawg } from "./rawg-enrich";
 import {
   buildStoreUrl,
   isLastCategoryPage,
@@ -97,7 +98,9 @@ export async function runSync(options: SyncOptions = {}) {
   }
 
   const turkishRows = listTurkishGames(db);
-  const exportPayload = buildGamesExport(turkishRows, syncedAt);
+  await enrichGamesWithRawg(db, turkishRows);
+  const enrichedRows = listTurkishGames(db);
+  const exportPayload = buildGamesExport(enrichedRows, syncedAt);
   writeGamesExport(exportPath, exportPayload);
 
   console.log(`SQLite: ${stored} oyun kaydedildi (${skippedNonGame} oyun dışı ürün atlandı).`);

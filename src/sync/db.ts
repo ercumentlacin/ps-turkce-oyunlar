@@ -20,7 +20,13 @@ export type StoredGameRow = {
   discount_percent: number | null;
   release_date: string | null;
   genres: string;
+  metascore: number | null;
   synced_at: string;
+};
+
+export type GameEnrichmentInput = {
+  metascore: number | null;
+  genres: string[];
 };
 
 export type UpsertGameInput = {
@@ -70,12 +76,24 @@ function initializeSchema(db: Database.Database) {
       discount_percent INTEGER,
       release_date TEXT,
       genres TEXT NOT NULL,
+      metascore REAL,
       synced_at TEXT NOT NULL
     );
 
     CREATE INDEX IF NOT EXISTS idx_games_concept_id ON games(concept_id);
     CREATE INDEX IF NOT EXISTS idx_games_turkish ON games(turkish_dubbing, turkish_subtitles);
   `);
+
+  migrateSchema(db);
+}
+
+function migrateSchema(db: Database.Database) {
+  const columns = db.prepare("PRAGMA table_info(games)").all() as Array<{ name: string }>;
+  const columnNames = new Set(columns.map((column) => column.name));
+
+  if (!columnNames.has("metascore")) {
+    db.exec("ALTER TABLE games ADD COLUMN metascore REAL");
+  }
 }
 
 export function upsertGame(db: Database.Database, input: UpsertGameInput) {
@@ -135,4 +153,18 @@ export function listTurkishGames(db: Database.Database): StoredGameRow[] {
       `SELECT * FROM games WHERE turkish_dubbing = 1 OR turkish_subtitles = 1 ORDER BY name COLLATE NOCASE ASC`,
     )
     .all() as StoredGameRow[];
+}
+
+export function updateGameEnrichment(
+  db: Database.Database,
+  gameId: string,
+  enrichment: GameEnrichmentInput,
+) {
+  db.prepare(
+    `UPDATE games SET metascore = @metascore, genres = @genres WHERE id = @id`,
+  ).run({
+    id: gameId,
+    metascore: enrichment.metascore,
+    genres: JSON.stringify(enrichment.genres),
+  });
 }

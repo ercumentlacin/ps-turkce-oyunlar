@@ -67,10 +67,46 @@
   color: #f5f7fa;
 }
 
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.3rem;
+}
+
 .platform {
-  margin: 0.3rem 0 0;
+  margin: 0;
   color: #8d97a5;
   font-size: 0.85rem;
+}
+
+.metascore {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.metascore-high {
+  background: rgba(90, 200, 120, 0.2);
+  color: #7ee0a0;
+}
+
+.metascore-mid {
+  background: rgba(255, 214, 102, 0.2);
+  color: #ffd666;
+}
+
+.metascore-low {
+  background: rgba(255, 120, 90, 0.2);
+  color: #ff9a82;
 }
 
 .badges {

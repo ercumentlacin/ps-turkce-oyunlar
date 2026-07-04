@@ -23,6 +23,7 @@ const games: GameRecord[] = [
     releaseDate: "2020-01-01T00:00:00Z",
     genres: ["Macera"],
     storeUrl: "https://example.com/1",
+    metascore: 90,
   },
   {
     id: "2",
@@ -37,6 +38,7 @@ const games: GameRecord[] = [
     releaseDate: "2024-06-01T00:00:00Z",
     genres: ["Aksiyon"],
     storeUrl: "https://example.com/2",
+    metascore: 70,
   },
   {
     id: "3",
@@ -51,6 +53,7 @@ const games: GameRecord[] = [
     releaseDate: "2023-03-01T00:00:00Z",
     genres: ["Spor", "Aksiyon"],
     storeUrl: "https://example.com/3",
+    metascore: null,
   },
 ];
 
@@ -133,6 +136,11 @@ describe("sortGames", () => {
   it("sorts by discount percent highest first", () => {
     const result = sortGames(games, "discount");
     expect(result.map((game) => game.discountPercent)).toEqual([50, 10, null]);
+  });
+
+  it("sorts by metascore highest first with nulls last", () => {
+    const result = sortGames(games, "metascore");
+    expect(result.map((game) => game.metascore)).toEqual([90, 70, null]);
   });
 });
 

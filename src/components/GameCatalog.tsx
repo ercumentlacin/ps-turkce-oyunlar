@@ -123,6 +123,7 @@ export function GameCatalog({ games, syncedAt, totalGameCount }: GameCatalogProp
             <option value="price-desc">Fiyat (azalan)</option>
             <option value="release">Çıkış tarihi (yeni→eski)</option>
             <option value="discount">İndirim % (yüksek→düşük)</option>
+            <option value="metascore">Metascore (yüksek→düşük)</option>
           </select>
         </label>
       </section>

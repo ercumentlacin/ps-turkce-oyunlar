@@ -19,6 +19,7 @@ const sampleRow: StoredGameRow = {
   discount_percent: null,
   release_date: "2024-01-01T00:00:00.000Z",
   genres: JSON.stringify(["Aksiyon"]),
+  metascore: 82,
   synced_at: "2026-06-29T12:00:00.000Z",
 };
 
@@ -57,6 +58,7 @@ describe("buildGamesExport", () => {
       originalPrice: 2899.99,
       discountPercent: 80,
       genres: ["Aksiyon"],
+      metascore: 82,
       releaseDate: "2024-01-01T00:00:00.000Z",
     });
     expect(isValidGamesExport({ syncedAt: "x", gameCount: "1", games: [] })).toBe(false);

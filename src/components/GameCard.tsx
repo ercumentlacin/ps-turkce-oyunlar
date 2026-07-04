@@ -11,6 +11,18 @@ type GameCardProps = {
   game: GameRecord;
 };
 
+function metascoreTone(score: number): "high" | "mid" | "low" {
+  if (score >= 75) {
+    return "high";
+  }
+
+  if (score >= 50) {
+    return "mid";
+  }
+
+  return "low";
+}
+
 export function GameCard({ game }: GameCardProps) {
   const priceLabel = formatPrice(game.price);
   const originalPriceLabel = hasDiscount(game) ? formatPrice(game.originalPrice) : null;
@@ -40,7 +52,17 @@ export function GameCard({ game }: GameCardProps) {
         <div className="card-body">
           <div className="card-header">
             <h2 className="game-title">{game.name}</h2>
-            <p className="platform">{formatPlatforms(game.platforms)}</p>
+            <div className="card-meta">
+              <p className="platform">{formatPlatforms(game.platforms)}</p>
+              {game.metascore != null ? (
+                <span
+                  className={`metascore metascore-${metascoreTone(game.metascore)}`}
+                  aria-label={`Metascore ${game.metascore}`}
+                >
+                  {game.metascore}
+                </span>
+              ) : null}
+            </div>
           </div>
 
           <div className="badges" aria-label="Türkçe destek">

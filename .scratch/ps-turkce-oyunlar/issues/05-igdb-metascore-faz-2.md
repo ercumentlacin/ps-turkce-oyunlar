@@ -1,6 +1,6 @@
 Status: ready-for-agent
 
-# 05 — IGDB metascore ve tür zenginleştirme (faz 2)
+# 05 — Metascore ve tür zenginleştirme (faz 2, RAWG)
 
 ## Parent
 
@@ -8,23 +8,23 @@ Status: ready-for-agent
 
 ## What to build
 
-PRD out-of-scope olan IGDB entegrasyonunu senkron pipeline'a ekle. Twitch Developer API key ile IGDB'den `aggregated_rating` (Metascore) ve eksik tür etiketlerini tamamla.
+PRD out-of-scope olan harici puan/tür zenginleştirmesini senkron pipeline'a ekle. **RAWG API** ile Metacritic metascore ve eksik tür etiketlerini tamamla. (IGDB/Twitch 2FA engeli nedeniyle RAWG'ye geçildi.)
 
-- Senkron: mağaza kaydı → SQLite → IGDB eşleştirme (isim/platform) → zenginleştirilmiş export
+- Senkron: mağaza kaydı → SQLite → RAWG eşleştirme (isim/platform) → zenginleştirilmiş export
 - JSON şemasına `metascore: number | null` eklenir
 - Zengin kartta metascore gösterilir (yoksa gizlenir)
 - Sıralama listesine "Metascore" seçeneği eklenir
-- IGDB rate limit'e uygun batch/throttle
-- `.env.example` ve README'de `IGDB_CLIENT_ID`, `IGDB_CLIENT_SECRET` dokümantasyonu
+- RAWG rate limit'e uygun throttle; önceden eşleşmiş kayıtlar tekrar sorgulanmaz
+- `.env.example` ve README'de `RAWG_API_KEY` dokümantasyonu
 
 ## Acceptance criteria
 
-- [ ] IGDB credentials olmadan senkron yine çalışır (metascore null)
+- [x] RAWG API anahtarı olmadan senkron yine çalışır (metascore null)
 - [ ] Credentials varken eşleşen oyunlarda metascore dolu
-- [ ] Kartta metascore görünür (varsa)
-- [ ] Metascore'a göre sıralama çalışır
-- [ ] Eksik türler IGDB'den tamamlanır (mağaza türü yoksa)
-- [ ] `pnpm build` başarılı
+- [x] Kartta metascore görünür (varsa)
+- [x] Metascore'a göre sıralama çalışır
+- [ ] Eksik türler RAWG'den tamamlanır (mağaza türü yoksa)
+- [x] `pnpm build` başarılı
 
 ## Blocked by
 

@@ -1,5 +1,12 @@
 import { parseArgs } from "node:util";
+import { DB_PATH, EXPORT_PATH } from "./constants";
+import { buildGamesExport, writeGamesExport } from "./export-json";
+import { listTurkishGames, openDatabase } from "./db";
 import { runSync } from "./index";
+import { enrichGamesWithRawg } from "./rawg-enrich";
+import { loadEnvFile } from "./load-env";
+
+loadEnvFile();
 
 function parsePositiveInt(value: string | undefined, flagName: string) {
   if (!value) {
@@ -20,8 +27,22 @@ async function main() {
       "max-pages": { type: "string" },
       "max-products": { type: "string" },
       "page-size": { type: "string" },
+      "enrich-only": { type: "boolean" },
     },
   });
+
+  if (values["enrich-only"]) {
+    const db = openDatabase(DB_PATH);
+    const syncedAt = new Date().toISOString();
+    const rows = listTurkishGames(db);
+    await enrichGamesWithRawg(db, rows);
+    const enrichedRows = listTurkishGames(db);
+    const exportPayload = buildGamesExport(enrichedRows, syncedAt);
+    writeGamesExport(EXPORT_PATH, exportPayload);
+    console.log(`JSON: ${exportPayload.gameCount} Türkçe destekli oyun → ${EXPORT_PATH}`);
+    db.close();
+    return;
+  }
 
   await runSync({
     maxPagesPerShard: parsePositiveInt(values["max-pages"], "--max-pages"),
