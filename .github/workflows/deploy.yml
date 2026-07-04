@@ -37,15 +37,17 @@ jobs:
 
       - name: Sync PlayStation Store catalog
         run: pnpm sync
+        env:
+          IGDB_CLIENT_ID: ${{ secrets.IGDB_CLIENT_ID }}
+          IGDB_CLIENT_SECRET: ${{ secrets.IGDB_CLIENT_SECRET }}
 
       - name: Build site
         run: pnpm build
 
       - name: Deploy to Cloudflare Pages
-        uses: cloudflare/pages-action@v1
+        uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          projectName: ps-turkce-oyunlar
-          directory: dist
+          command: pages deploy dist --project-name=ps-turkce-oyunlar
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
