@@ -9,6 +9,7 @@ import {
 const candidates: RawgGameResult[] = [
   {
     id: 1,
+    slug: "god-of-war-ragnarok",
     name: "God of War Ragnarök",
     metacritic: 94,
     platforms: [
@@ -19,6 +20,7 @@ const candidates: RawgGameResult[] = [
   },
   {
     id: 2,
+    slug: "unrelated-game",
     name: "Unrelated Game",
     metacritic: 60,
     platforms: [{ platform: { id: 4, slug: "pc", name: "PC" } }],
@@ -56,6 +58,7 @@ describe("rawgMatchToEnrichment", () => {
     expect(
       rawgMatchToEnrichment({
         id: 3,
+        slug: "indie",
         name: "Indie",
         metacritic: 0,
         platforms: [{ platform: { id: 18, slug: "playstation4", name: "PlayStation 4" } }],

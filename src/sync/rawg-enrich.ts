@@ -2,8 +2,10 @@ import type Database from "better-sqlite3";
 import { mapWithConcurrency } from "./concurrency";
 import type { StoredGameRow } from "./db";
 import { updateGameEnrichment } from "./db";
+import { fetchMetacriticMetascore, gameNameToMetacriticSlug } from "./metacritic";
 import {
   getRawgApiKey,
+  metacriticSlugFromRawgMatch,
   pickBestRawgMatch,
   platformsToRawgIds,
   RawgClient,
@@ -13,6 +15,7 @@ import {
 import type { Platform } from "./types";
 
 const RAWG_ENRICH_CONCURRENCY = 1;
+const METACRITIC_REQUEST_INTERVAL_MS = 500;
 
 export type EnrichmentResult = {
   enriched: number;
@@ -33,6 +36,31 @@ export async function enrichGamesWithRawg(
   const client = new RawgClient(apiKey);
   let matched = 0;
   let processed = 0;
+  let lastMetacriticRequestAt = 0;
+
+  async function resolveMetacriticFallback(
+    storeName: string,
+    slug: string | null,
+  ): Promise<number | null> {
+    const candidates = [slug, gameNameToMetacriticSlug(storeName)].filter(
+      (value, index, list): value is string => Boolean(value) && list.indexOf(value) === index,
+    );
+
+    for (const candidate of candidates) {
+      const elapsed = Date.now() - lastMetacriticRequestAt;
+      if (elapsed < METACRITIC_REQUEST_INTERVAL_MS) {
+        await new Promise((resolve) => setTimeout(resolve, METACRITIC_REQUEST_INTERVAL_MS - elapsed));
+      }
+
+      lastMetacriticRequestAt = Date.now();
+      const score = await fetchMetacriticMetascore(candidate);
+      if (score != null) {
+        return score;
+      }
+    }
+
+    return null;
+  }
 
   await mapWithConcurrency(rows, RAWG_ENRICH_CONCURRENCY, async (row) => {
     const storePlatforms = JSON.parse(row.platforms) as Platform[];
@@ -50,7 +78,18 @@ export async function enrichGamesWithRawg(
       const bestMatch = pickBestRawgMatch(row.name, storePlatforms, candidates);
       if (bestMatch) {
         enrichment = rawgMatchToEnrichment(bestMatch);
+        if (enrichment.metascore == null) {
+          enrichment.metascore = await resolveMetacriticFallback(
+            row.name,
+            metacriticSlugFromRawgMatch(bestMatch),
+          );
+        }
         matched += 1;
+      } else if (row.metascore == null) {
+        enrichment.metascore = await resolveMetacriticFallback(row.name, null);
+        if (enrichment.metascore != null) {
+          matched += 1;
+        }
       }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);

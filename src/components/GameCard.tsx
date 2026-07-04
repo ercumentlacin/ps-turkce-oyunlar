@@ -47,22 +47,20 @@ export function GameCard({ game }: GameCardProps) {
           {hasDiscount(game) ? (
             <span className="discount-badge">-{game.discountPercent}%</span>
           ) : null}
+          {game.metascore != null ? (
+            <span
+              className={`metascore-badge metascore-${metascoreTone(game.metascore)}`}
+              aria-label={`Metascore ${game.metascore}`}
+            >
+              {game.metascore}
+            </span>
+          ) : null}
         </div>
 
         <div className="card-body">
           <div className="card-header">
             <h2 className="game-title">{game.name}</h2>
-            <div className="card-meta">
-              <p className="platform">{formatPlatforms(game.platforms)}</p>
-              {game.metascore != null ? (
-                <span
-                  className={`metascore metascore-${metascoreTone(game.metascore)}`}
-                  aria-label={`Metascore ${game.metascore}`}
-                >
-                  {game.metascore}
-                </span>
-              ) : null}
-            </div>
+            <p className="platform">{formatPlatforms(game.platforms)}</p>
           </div>
 
           <div className="badges" aria-label="Türkçe destek">

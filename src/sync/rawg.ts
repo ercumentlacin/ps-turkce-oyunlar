@@ -15,8 +15,10 @@ const RAWG_PLATFORM_SLUGS: Record<Platform, string> = {
 
 export type RawgGameResult = {
   id: number;
+  slug: string;
   name: string;
   metacritic: number | null;
+  metacritic_url?: string | null;
   platforms?: Array<{ platform: { id: number; slug: string; name: string } }>;
   genres?: Array<{ name: string }>;
 };
@@ -101,6 +103,15 @@ export function rawgMatchToEnrichment(match: RawgGameResult): RawgGameMatch {
   const genres = (match.genres ?? []).map((genre) => genre.name).filter(Boolean);
 
   return { metascore, genres };
+}
+
+export function metacriticSlugFromRawgMatch(match: RawgGameResult): string | null {
+  const fromUrl = match.metacritic_url?.match(/metacritic\.com\/game\/([^/]+)/)?.[1];
+  if (fromUrl) {
+    return fromUrl;
+  }
+
+  return match.slug || null;
 }
 
 type RawgGamesListResponse = {
