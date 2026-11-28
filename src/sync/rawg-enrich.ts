@@ -11,6 +11,7 @@ import {
   RawgClient,
   rawgMatchToEnrichment,
   type RawgGameMatch,
+  type RawgGameResult,
 } from "./rawg";
 import type { Platform } from "./types";
 
@@ -40,11 +41,17 @@ export async function enrichGamesWithRawg(
 
   async function resolveMetacriticFallback(
     storeName: string,
-    slug: string | null,
+    rawgMatch: RawgGameResult | null,
   ): Promise<number | null> {
-    const candidates = [slug, gameNameToMetacriticSlug(storeName)].filter(
-      (value, index, list): value is string => Boolean(value) && list.indexOf(value) === index,
-    );
+    const candidates: Array<{ slug: string; expectedName: string }> = [];
+    const rawgSlug = rawgMatch ? metacriticSlugFromRawgMatch(rawgMatch) : null;
+    if (rawgMatch && rawgSlug) {
+      candidates.push({ slug: rawgSlug, expectedName: rawgMatch.name });
+    }
+    const guessedSlug = gameNameToMetacriticSlug(storeName);
+    if (guessedSlug !== rawgSlug) {
+      candidates.push({ slug: guessedSlug, expectedName: storeName });
+    }
 
     for (const candidate of candidates) {
       const elapsed = Date.now() - lastMetacriticRequestAt;
@@ -53,7 +60,7 @@ export async function enrichGamesWithRawg(
       }
 
       lastMetacriticRequestAt = Date.now();
-      const score = await fetchMetacriticMetascore(candidate);
+      const score = await fetchMetacriticMetascore(candidate.slug, candidate.expectedName);
       if (score != null) {
         return score;
       }
@@ -79,10 +86,7 @@ export async function enrichGamesWithRawg(
       if (bestMatch) {
         enrichment = rawgMatchToEnrichment(bestMatch);
         if (enrichment.metascore == null) {
-          enrichment.metascore = await resolveMetacriticFallback(
-            row.name,
-            metacriticSlugFromRawgMatch(bestMatch),
-          );
+          enrichment.metascore = await resolveMetacriticFallback(row.name, bestMatch);
         }
         matched += 1;
       } else if (row.metascore == null) {

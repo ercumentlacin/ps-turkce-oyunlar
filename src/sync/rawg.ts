@@ -40,11 +40,64 @@ export function platformsToRawgIds(platforms: Platform[]): number[] {
 export function normalizeGameName(name: string): string {
   return name
     .toLocaleLowerCase("en")
+    .normalize("NFKD")
+    // ü→u, ğ→g: Türkçe harfler boşluğa dönüşüp tek harfli token üretmesin
+    .replace(/\p{M}/gu, "")
+    .replace(/ı/g, "i")
     .replace(/[™®©]/g, "")
     .replace(/[''']/g, "")
     .replace(/[^a-z0-9\s]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+// Mağaza başlığındaki sürüm/platform ekleri oyunun kimliğini değiştirmez.
+const NOISE_TOKENS = new Set([
+  "the", "and", "of", "a", "ps4", "ps5", "edition", "deluxe", "standard",
+  "complete", "digital", "dijital", "surum", "ultimate", "premium", "bundle",
+]);
+const ROMAN: Record<string, string> = {
+  ii: "2", iii: "3", iv: "4", v: "5", vi: "6", vii: "7", viii: "8", ix: "9", x: "10",
+};
+
+function coreTokens(name: string): string[] {
+  return normalizeGameName(name)
+    .split(" ")
+    .filter((token) => token && !NOISE_TOKENS.has(token))
+    .map((token) => ROMAN[token] ?? token);
+}
+
+/** 100: aynı oyun, 80: aynı oyun + küçük ek, 0: farklı oyun. Tek ortak kelime eşleşme sayılmaz. */
+export function nameMatchScore(a: string, b: string): number {
+  const tokensA = coreTokens(a);
+  const tokensB = coreTokens(b);
+  if (tokensA.length === 0 || tokensB.length === 0) {
+    return 0;
+  }
+
+  if (tokensA.join(" ") === tokensB.join(" ")) {
+    return 100;
+  }
+
+  const [shorter, longer] =
+    tokensA.length <= tokensB.length ? [tokensA, tokensB] : [tokensB, tokensA];
+  const longerSet = new Set(longer);
+  const extras = longer.filter((token) => !shorter.includes(token));
+  // Tek kelimelik ad ve devam oyunu ("Thief Simulator" vs "Thief Simulator 2") eşleşmez.
+  if (
+    shorter.length >= 2 &&
+    shorter.every((token) => longerSet.has(token)) &&
+    extras.length <= 3 &&
+    !extras.some((token) => /^\d+$/.test(token))
+  ) {
+    return 80;
+  }
+
+  return 0;
+}
+
+export function namesMatch(a: string, b: string): boolean {
+  return nameMatchScore(a, b) > 0;
 }
 
 function gamePlatformSlugs(game: RawgGameResult): Set<string> {
@@ -58,11 +111,10 @@ export function pickBestRawgMatch(
   storePlatforms: Platform[],
   candidates: RawgGameResult[],
 ): RawgGameResult | null {
-  const normalizedStoreName = normalizeGameName(storeName);
   const requiredSlugs = new Set(storePlatforms.map((platform) => RAWG_PLATFORM_SLUGS[platform]));
 
   let best: RawgGameResult | null = null;
-  let bestScore = -1;
+  let bestScore = 0;
 
   for (const candidate of candidates) {
     const candidateSlugs = gamePlatformSlugs(candidate);
@@ -71,30 +123,14 @@ export function pickBestRawgMatch(
       continue;
     }
 
-    const normalizedCandidateName = normalizeGameName(candidate.name);
-    let score = 0;
-
-    if (normalizedCandidateName === normalizedStoreName) {
-      score = 100;
-    } else if (
-      normalizedCandidateName.includes(normalizedStoreName) ||
-      normalizedStoreName.includes(normalizedCandidateName)
-    ) {
-      score = 80;
-    } else {
-      const storeTokens = new Set(normalizedStoreName.split(" ").filter(Boolean));
-      const candidateTokens = normalizedCandidateName.split(" ").filter(Boolean);
-      const overlap = candidateTokens.filter((token) => storeTokens.has(token)).length;
-      score = overlap > 0 ? 40 + overlap * 5 : 0;
-    }
-
+    const score = nameMatchScore(storeName, candidate.name);
     if (score > bestScore) {
       best = candidate;
       bestScore = score;
     }
   }
 
-  return bestScore >= 40 ? best : null;
+  return best;
 }
 
 export function rawgMatchToEnrichment(match: RawgGameResult): RawgGameMatch {

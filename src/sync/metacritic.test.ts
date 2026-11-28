@@ -21,3 +21,13 @@ describe("parseMetascoreFromMetacriticHtml", () => {
     expect(parseMetascoreFromMetacriticHtml("<html></html>")).toBeNull();
   });
 });
+
+describe("parseMetascoreFromMetacriticHtml name check", () => {
+  it("accepts the page when the name matches", () => {
+    expect(parseMetascoreFromMetacriticHtml(sampleHtml, "007 First Light")).toBe(87);
+  });
+
+  it("rejects a page of a different game", () => {
+    expect(parseMetascoreFromMetacriticHtml(sampleHtml, "Disco Simulator")).toBeNull();
+  });
+});
